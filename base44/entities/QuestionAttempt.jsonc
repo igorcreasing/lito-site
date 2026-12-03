@@ -1,0 +1,88 @@
+{
+  "name": "QuestionAttempt",
+  "type": "object",
+  "properties": {
+    "question_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Identificador da tentativa/sessao que agrupa as respostas de uma mesma execucao da trilha."
+    },
+    "subject_id": {
+      "type": "string"
+    },
+    "area": {
+      "type": "string"
+    },
+    "topic_id": {
+      "type": "string"
+    },
+    "level": {
+      "type": "number",
+      "description": "Nivel da trilha (1, 2 ou 3) ao qual esta tentativa pertence."
+    },
+    "selected_index": {
+      "type": "number"
+    },
+    "correct": {
+      "type": "boolean"
+    },
+    "confidence": {
+      "type": "string",
+      "enum": [
+        "certo_certeza",
+        "certo_duvida",
+        "chutei",
+        "nao_sabia"
+      ]
+    },
+    "error_reason": {
+      "type": "string",
+      "enum": [
+        "nao_conhecia",
+        "nao_apliquei",
+        "interpretei_errado",
+        "errei_calculo",
+        "rapido_demais",
+        "chutei",
+        "incerteza"
+      ]
+    },
+    "time_spent": {
+      "type": "number"
+    },
+    "attempt_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "personal_note": {
+      "type": "string"
+    },
+    "reviewed": {
+      "type": "boolean",
+      "default": false
+    },
+    "times_wrong": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "question_id"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

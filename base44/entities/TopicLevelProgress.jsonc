@@ -1,0 +1,66 @@
+{
+  "name": "TopicLevelProgress",
+  "type": "object",
+  "properties": {
+    "topic_id": {
+      "type": "string"
+    },
+    "level": {
+      "type": "number",
+      "default": 1,
+      "description": "Nivel da trilha (1, 2 ou 3)."
+    },
+    "unlocked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se o nivel esta desbloqueado para o aluno."
+    },
+    "best_accuracy": {
+      "type": "number",
+      "default": 0,
+      "description": "Melhor aproveitamento (fracao 0..1) obtido em uma tentativa deste nivel."
+    },
+    "best_correct": {
+      "type": "number",
+      "default": 0
+    },
+    "best_total": {
+      "type": "number",
+      "default": 0
+    },
+    "attempts_count": {
+      "type": "number",
+      "default": 0
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se o aluno ja atingiu o minimo (75%) neste nivel."
+    },
+    "last_session_id": {
+      "type": "string"
+    },
+    "last_attempt_date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "topic_id",
+    "level"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "UserStat",
+  "type": "object",
+  "properties": {
+    "streak_days": {
+      "type": "number",
+      "default": 0
+    },
+    "longest_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Maior sequencia de dias ja alcancada."
+    },
+    "total_xp": {
+      "type": "number",
+      "default": 0
+    },
+    "total_questions": {
+      "type": "number",
+      "default": 0
+    },
+    "total_correct": {
+      "type": "number",
+      "default": 0
+    },
+    "last_study_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "level": {
+      "type": "number",
+      "default": 1
+    },
+    "gem_balance": {
+      "type": "number",
+      "default": 0
+    },
+    "streak_protection_count": {
+      "type": "number",
+      "default": 0
+    },
+    "gem_target_item_id": {
+      "type": "string"
+    },
+    "flashcards_reviewed": {
+      "type": "number",
+      "default": 0
+    },
+    "exams_completed": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

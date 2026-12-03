@@ -1,0 +1,111 @@
+{
+  "name": "LogQuestion",
+  "type": "object",
+  "properties": {
+    "topic_id": {
+      "type": "string",
+      "description": "Conteudo (Topic) ao qual o banco pertence."
+    },
+    "qid": {
+      "type": "string",
+      "description": "Ex.: L1-Q07"
+    },
+    "level": {
+      "type": "number"
+    },
+    "skill_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "calculo_direto",
+        "interpretacao",
+        "aplicacao",
+        "contextualizada",
+        "vestibular",
+        "multietapas"
+      ]
+    },
+    "difficulty": {
+      "type": "number"
+    },
+    "statement": {
+      "type": "string"
+    },
+    "options": {
+      "type": "object",
+      "properties": {
+        "A": {
+          "type": "string"
+        },
+        "B": {
+          "type": "string"
+        },
+        "C": {
+          "type": "string"
+        },
+        "D": {
+          "type": "string"
+        },
+        "E": {
+          "type": "string"
+        }
+      }
+    },
+    "correct": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ]
+    },
+    "resolution": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "version": {
+      "type": "number",
+      "default": 1
+    }
+  },
+  "required": [
+    "qid",
+    "level",
+    "skill_id",
+    "statement",
+    "options",
+    "correct"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

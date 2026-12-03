@@ -1,0 +1,84 @@
+{
+  "name": "Vestibular",
+  "type": "object",
+  "properties": {
+    "institution": {
+      "type": "string"
+    },
+    "exam_name": {
+      "type": "string"
+    },
+    "exam_type": {
+      "type": "string",
+      "description": "Tipo do processo seletivo: Vestibular, ENEM, SiSU, Fuvest, Comvest, Vunesp, etc."
+    },
+    "state": {
+      "type": "string",
+      "description": "Sigla do estado (UF) quando aplicavel"
+    },
+    "modality": {
+      "type": "string",
+      "description": "Modalidade: Presencial, Online, H\u00edbrido, Enem + Vestibular, etc."
+    },
+    "registration_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "registration_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "exam_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "fee": {
+      "type": "number",
+      "description": "Valor da inscricao em reais, quando aplicavel"
+    },
+    "official_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "source": {
+      "type": "string",
+      "description": "Fonte oficial da informacao"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "status_override": {
+      "type": "string",
+      "enum": ["auto", "aberta", "proxima", "encerrada"],
+      "default": "auto",
+      "description": "Categoria definida manualmente pelo admin. 'auto' = calcula pelas datas."
+    },
+    "last_updated": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "institution",
+    "exam_name"
+  ],
+  "rls": {
+    "read": null,
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "UserItem",
+  "type": "object",
+  "properties": {
+    "item_id": {
+      "type": "string"
+    },
+    "item_title": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "avatar",
+        "moldura",
+        "banner",
+        "mascote",
+        "tema_mapa",
+        "sequencia"
+      ]
+    },
+    "rarity": {
+      "type": "string"
+    },
+    "emoji_icon": {
+      "type": "string"
+    },
+    "color_key": {
+      "type": "string"
+    },
+    "acquired_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "equipped": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "item_id",
+    "category"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

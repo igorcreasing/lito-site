@@ -1,0 +1,70 @@
+{
+  "name": "ShopItem",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "avatar",
+        "moldura",
+        "banner",
+        "mascote",
+        "tema_mapa",
+        "sequencia"
+      ]
+    },
+    "rarity": {
+      "type": "string",
+      "enum": [
+        "comum",
+        "incomum",
+        "raro",
+        "epico",
+        "lendario"
+      ],
+      "default": "comum"
+    },
+    "price": {
+      "type": "number",
+      "default": 0
+    },
+    "emoji_icon": {
+      "type": "string"
+    },
+    "color_key": {
+      "type": "string"
+    },
+    "is_reward": {
+      "type": "boolean",
+      "default": false
+    },
+    "description": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "title",
+    "category"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": null,
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "Essay",
+  "type": "object",
+  "properties": {
+    "theme_id": {
+      "type": "string"
+    },
+    "theme_title": {
+      "type": "string"
+    },
+    "content": {
+      "type": "string"
+    },
+    "thesis": {
+      "type": "string"
+    },
+    "argument_1": {
+      "type": "string"
+    },
+    "argument_2": {
+      "type": "string"
+    },
+    "intervention": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "submitted",
+        "reviewed"
+      ],
+      "default": "draft"
+    },
+    "feedback": {
+      "type": "string"
+    },
+    "competency_scores": {
+      "type": "string"
+    },
+    "estimated_score": {
+      "type": "number"
+    },
+    "word_count": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "theme_id",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

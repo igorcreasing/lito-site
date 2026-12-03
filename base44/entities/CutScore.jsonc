@@ -1,0 +1,56 @@
+{
+  "name": "CutScore",
+  "type": "object",
+  "properties": {
+    "institution": {
+      "type": "string"
+    },
+    "course": {
+      "type": "string"
+    },
+    "modality": {
+      "type": "string",
+      "description": "Modalidade/processo seletivo: Ampla concorrencia, Cotas, SiSU, Vestibular, etc."
+    },
+    "year": {
+      "type": "number"
+    },
+    "score": {
+      "type": "number"
+    },
+    "state": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    }
+  },
+  "required": [
+    "institution",
+    "course",
+    "year",
+    "score"
+  ],
+  "rls": {
+    "read": null,
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

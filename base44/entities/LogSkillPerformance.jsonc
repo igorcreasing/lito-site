@@ -1,0 +1,61 @@
+{
+  "name": "LogSkillPerformance",
+  "type": "object",
+  "properties": {
+    "topic_id": {
+      "type": "string"
+    },
+    "student_id": {
+      "type": "string"
+    },
+    "skill_id": {
+      "type": "string"
+    },
+    "level": {
+      "type": "number"
+    },
+    "recent": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Ultimas 8 respostas (1 acerto / 0 erro). Em branco nao entra."
+    },
+    "total_answered": {
+      "type": "number",
+      "default": 0
+    },
+    "total_correct": {
+      "type": "number",
+      "default": 0
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "student_id",
+    "skill_id"
+  ],
+  "rls": {
+    "read": {
+      "data.student_id": "{{user.id}}"
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

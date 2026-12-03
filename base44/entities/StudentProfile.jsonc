@@ -1,0 +1,142 @@
+{
+  "name": "StudentProfile",
+  "type": "object",
+  "properties": {
+    "nickname": {
+      "type": "string"
+    },
+    "username": {
+      "type": "string"
+    },
+    "bio": {
+      "type": "string"
+    },
+    "photo_url": {
+      "type": "string"
+    },
+    "school_year": {
+      "type": "string"
+    },
+    "finished_high_school": {
+      "type": "boolean"
+    },
+    "state": {
+      "type": "string"
+    },
+    "target_course": {
+      "type": "string"
+    },
+    "target_university": {
+      "type": "string"
+    },
+    "target_score": {
+      "type": "number"
+    },
+    "enem_attempts": {
+      "type": "number"
+    },
+    "exam_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "weekly_hours": {
+      "type": "number"
+    },
+    "works": {
+      "type": "boolean"
+    },
+    "main_difficulty": {
+      "type": "string"
+    },
+    "motivation": {
+      "type": "string"
+    },
+    "self_assessment": {
+      "type": "string"
+    },
+    "subtitle_size": {
+      "type": "string",
+      "enum": [
+        "padrao",
+        "grande",
+        "extra"
+      ],
+      "default": "padrao"
+    },
+    "reduce_motion": {
+      "type": "boolean",
+      "default": false
+    },
+    "diagnostic_completed": {
+      "type": "boolean",
+      "default": false
+    },
+    "onboarding_completed": {
+      "type": "boolean",
+      "default": false
+    },
+    "privacy_stats": {
+      "type": "string",
+      "enum": [
+        "todos",
+        "amigos",
+        "ninguem"
+      ],
+      "default": "todos"
+    },
+    "allow_messages_from": {
+      "type": "string",
+      "enum": [
+        "todos",
+        "amigos",
+        "ninguem"
+      ],
+      "default": "todos"
+    },
+    "allow_friend_requests": {
+      "type": "string",
+      "enum": [
+        "todos",
+        "amigos",
+        "ninguem"
+      ],
+      "default": "todos"
+    },
+    "profile_visibility": {
+      "type": "string",
+      "enum": [
+        "todos",
+        "amigos",
+        "ninguem"
+      ],
+      "default": "todos"
+    },
+    "show_in_ranking": {
+      "type": "boolean",
+      "default": true
+    },
+    "email_notifications": {
+      "type": "boolean",
+      "default": true
+    },
+    "email_study_reminders": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [],
+  "rls": {
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

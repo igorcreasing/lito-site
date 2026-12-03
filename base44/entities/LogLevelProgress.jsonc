@@ -1,0 +1,59 @@
+{
+  "name": "LogLevelProgress",
+  "type": "object",
+  "properties": {
+    "topic_id": {
+      "type": "string"
+    },
+    "student_id": {
+      "type": "string"
+    },
+    "level": {
+      "type": "number"
+    },
+    "unlocked": {
+      "type": "boolean",
+      "default": false
+    },
+    "unlocked_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "unlocked_by_attempt_id": {
+      "type": "string"
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "v2",
+        "legado",
+        "admin"
+      ],
+      "default": "v2"
+    }
+  },
+  "required": [
+    "student_id",
+    "level"
+  ],
+  "rls": {
+    "read": {
+      "data.student_id": "{{user.id}}"
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "name": "LogAttempt",
+  "type": "object",
+  "properties": {
+    "topic_id": {
+      "type": "string"
+    },
+    "subject_id": {
+      "type": "string"
+    },
+    "student_id": {
+      "type": "string"
+    },
+    "level": {
+      "type": "number"
+    },
+    "attempt_number": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_andamento",
+        "finalizada",
+        "abandonada"
+      ],
+      "default": "em_andamento"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "total": {
+      "type": "number"
+    },
+    "correct_count": {
+      "type": "number"
+    },
+    "percent": {
+      "type": "number"
+    },
+    "passed": {
+      "type": "boolean"
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "v2",
+        "legado"
+      ],
+      "default": "v2"
+    },
+    "effects_applied": {
+      "type": "boolean",
+      "default": false
+    },
+    "items": {
+      "type": "array",
+      "description": "Questoes da tentativa. 'correct' e preenchido ao confirmar a resposta (locked) ou ao finalizar.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "qid": {
+            "type": "string"
+          },
+          "skill_id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "option_order": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "answer": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "answered_at": {
+            "type": "string"
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "correct": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "skill_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "skill_id": {
+            "type": "string"
+          },
+          "correct": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "student_id",
+    "level",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "data.student_id": "{{user.id}}"
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

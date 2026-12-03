@@ -1,0 +1,65 @@
+{
+  "name": "Friendship",
+  "type": "object",
+  "properties": {
+    "user_a_id": {
+      "type": "string"
+    },
+    "user_b_id": {
+      "type": "string"
+    },
+    "user_a_name": {
+      "type": "string"
+    },
+    "user_b_name": {
+      "type": "string"
+    },
+    "user_a_photo_url": {
+      "type": "string"
+    },
+    "user_b_photo_url": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "user_a_id",
+    "user_b_id"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "$or": [
+        {
+          "data.user_a_id": "{{user.id}}"
+        },
+        {
+          "data.user_b_id": "{{user.id}}"
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_a_id": "{{user.id}}"
+        },
+        {
+          "data.user_b_id": "{{user.id}}"
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_a_id": "{{user.id}}"
+        },
+        {
+          "data.user_b_id": "{{user.id}}"
+        }
+      ]
+    }
+  }
+}
