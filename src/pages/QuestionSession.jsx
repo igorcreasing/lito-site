@@ -88,9 +88,20 @@ function LegacyQuestionSession() {
   const isWrong = confirmed && selected !== q.correct_index;
   const progressPct = ((currentIdx + (confirmed ? 1 : 0)) / questions.length) * 100;
 
+  // Guarda uma "foto" da questão junto do erro: assim o Caderno de erros sempre mostra o enunciado,
+  // mesmo que a questão seja alterada, trocada ou removida do banco depois.
+  const snapshotOf = (x) => ({
+    statement: x.statement, supporting_text: x.supporting_text, options: x.options, correct_index: x.correct_index,
+    explanation: x.explanation, topic_id: x.topic_id, subject_id: x.subject_id,
+  });
   const persistAttempt = async (attempt) => {
-    try { await base44.entities.QuestionAttempt.create(attempt); }
-    catch (e) { console.error(e); }
+    const withSnap = attempt.correct === false ? { ...attempt, question_snapshot: snapshotOf(q) } : attempt;
+    try { await base44.entities.QuestionAttempt.create(withSnap); }
+    catch (e) {
+      console.error(e);
+      // Se a coluna ainda não existir no banco, salva sem a foto para não perder o erro.
+      try { await base44.entities.QuestionAttempt.create(attempt); } catch (e2) { console.error(e2); }
+    }
   };
 
   const persistWrongAttempt = (reason) => {
@@ -104,7 +115,7 @@ function LegacyQuestionSession() {
       correct: false,
       confidence: 'chutei',
       time_spent: wrongTimeSpent,
-      attempt_date: new Date().toISOString().split('T')[0],
+      attempt_date: todayLocal(),
       error_reason: reason || null,
       level,
       session_id: sessionId,

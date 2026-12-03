@@ -58,7 +58,8 @@ export default function CadernoErros() {
   const subjectById = useMemo(() => Object.fromEntries(subjects.map(s => [s.id, s])), [subjects]);
 
   const infoFor = (a) => {
-    const q = questionById[a.question_id];
+    // 1º a questão atual do banco; 2º a "foto" salva junto do erro (nunca depende de a questão existir).
+    const q = questionById[a.question_id] || a.question_snapshot || null;
     const tid = (q && q.topic_id) || a.topic_id;
     const topic = tid ? topicById[tid] : null;
     const subject = topic ? subjectById[topic.subject_id] : null;
@@ -152,7 +153,7 @@ export default function CadernoErros() {
                         <XIcon className="w-5 h-5" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-sm line-clamp-2">{(q && q.statement) || 'Enunciado indisponível (a questão ainda não foi importada ou foi removida do banco)'}</p>
+                        <p className="font-bold text-sm line-clamp-2">{(q && q.statement) || 'Enunciado não carregado'}</p>
                         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-xs text-muted-foreground">
                           {subject && (
                             <span className="px-2 py-0.5 rounded-md font-bold" style={{ backgroundColor: subject.color + '20', color: subject.color }}>
