@@ -30,7 +30,7 @@ const httpErr = (m: string, status: number) => Object.assign(new Error(m), { sta
 async function InvokeLLM({ prompt, response_json_schema }: { prompt: string; response_json_schema?: unknown }) {
   const key = Deno.env.get('GEMINI_API_KEY');
   if (!key) throw httpErr('GEMINI_API_KEY não configurada', 500);
-  const model = Deno.env.get('LLM_MODEL') || 'gemini-2.5-flash';
+  const model = Deno.env.get('LLM_MODEL') || 'gemini-3.5-flash-lite';
   const text = response_json_schema
     ? `${prompt}\n\nResponda SOMENTE com JSON válido que siga este esquema:\n${JSON.stringify(response_json_schema)}`
     : prompt;

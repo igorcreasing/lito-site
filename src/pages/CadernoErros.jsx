@@ -40,9 +40,10 @@ export default function CadernoErros() {
           const res = await base44.entities.Question.filter({ id: { $in: chunk } });
           found.push(...(Array.isArray(res) ? res : (res?.items || [])));
         }
-        const existingIds = new Set(found.map(q => q.id));
+        
         // Questões que realmente não existem mais não podem ser resolvidas: não entram no caderno.
-        const wrong = wrongAll.filter(a => existingIds.has(a.question_id));
+        // Mostra SEMPRE os erros. Se a questão não existir mais no banco, o cartão mostra um aviso, mas o erro continua na lista.
+        const wrong = wrongAll;
         setAttempts(wrong);
         setQuestions(found);
         setTopics(allTopics);
@@ -151,7 +152,7 @@ export default function CadernoErros() {
                         <XIcon className="w-5 h-5" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-bold text-sm line-clamp-2">{(q && q.statement) || 'Questão indisponível'}</p>
+                        <p className="font-bold text-sm line-clamp-2">{(q && q.statement) || 'Enunciado indisponível (a questão ainda não foi importada ou foi removida do banco)'}</p>
                         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap text-xs text-muted-foreground">
                           {subject && (
                             <span className="px-2 py-0.5 rounded-md font-bold" style={{ backgroundColor: subject.color + '20', color: subject.color }}>
