@@ -62,24 +62,94 @@ export default async function(req) {
       const blank = i.answer === null || i.answer === undefined;
       return { id: seenMap[i.qid].id, times_answered: (seenMap[i.qid].times_answered || 0) + (blank ? 0 : 1), last_at: now, last_result: blank ? 'em_branco' : i.correct ? 'acerto' : 'erro' };
     });
+    
     if (sUpdate.length) await sr.entities.LogSeenQuestion.bulkUpdate(sUpdate);
 
-    // Alimenta o Desempenho (historico de respostas do aluno), uma vez por tentativa.
-    const already = await base44.entities.QuestionAttempt.filter({ session_id: attempt.id }, { limit: 1 });
-    if (!(already.items || already).length) {
-      const today = now.slice(0, 10);
-      if (!attempt.subject_id) attempt.subject_id = (await sr.entities.Topic.get(topicId).catch(() => null))?.subject_id;
-      await base44.entities.QuestionAttempt.bulkCreate(attempt.items.map(i => ({
-        question_id: i.qid, session_id: attempt.id, subject_id: attempt.subject_id || null, topic_id: topicId, level: attempt.level,
-        selected_index: i.answer ?? null, correct: !!i.correct, attempt_date: today,
-        times_wrong: i.correct ? 0 : 1, reviewed: false,
-      })));
+    // Registra as respostas no histórico e no Caderno de Erros.
+    const existingResult = await sr.entities.QuestionAttempt.filter(
+      { session_id: attempt.id },
+      { limit: 5000 }
+    );
+
+    const existingRows = Array.isArray(existingResult)
+      ? existingResult
+      : (existingResult?.items || []);
+
+    const existingQuestionIds = new Set(
+      existingRows.map((row) => row.question_id)
+    );
+
+    const questionsForSnapshot = await loadQuestions(sr, topicId, attempt.level);
+    const questionMap = new Map(
+      questionsForSnapshot.map((q) => [q.qid, q])
+    );
+
+    const missingItems = attempt.items.filter(
+      (item) => !existingQuestionIds.has(item.qid)
+    );
+
+    if (missingItems.length > 0) {
+      const records = missingItems.map((item) => {
+        const q = questionMap.get(item.qid);
+
+        let correctIndex = q?.correct ?? null;
+
+        if (!Number.isInteger(correctIndex) && Array.isArray(q?.options)) {
+          correctIndex = q.options.findIndex(
+            (option) => option === q?.correct
+          );
+        }
+
+        const snapshot = q ? {
+          id: q.qid,
+          statement: q.statement || '',
+          options: q.options || [],
+          correct_index: correctIndex,
+          explanation: q.resolution || q.explanation || '',
+          topic_id: q.topic_id || topicId,
+          subject_id: q.subject_id || attempt.subject_id || null,
+        } : null;
+
+        return {
+          question_id: item.qid,
+          session_id: attempt.id,
+          created_by_id: user.id,
+          subject_id: attempt.subject_id || null,
+          topic_id: topicId,
+          level: attempt.level,
+          selected_index: item.answer ?? null,
+          correct: item.correct === true,
+          attempt_date: new Date().toLocaleDateString('en-CA', {
+            timeZone: 'America/Sao_Paulo',
+          }),
+          times_wrong: item.correct ? 0 : 1,
+          reviewed: false,
+          question_snapshot: snapshot,
+        };
+      });
+
+      await sr.entities.QuestionAttempt.bulkCreate(records);
     }
 
-    await sr.entities.LogAttempt.update(attempt.id, { effects_applied: true });
-    console.log('evento: tentativa_finalizada', attempt.id);
-    return Response.json({ ok: true, attempt_id: attempt.id });
+    // Marca os efeitos como aplicados.
+    await sr.entities.LogAttempt.update(attempt.id, {
+      effects_applied: true,
+    });
+
+    return Response.json({
+      ok: true,
+      attempt_id: attempt.id,
+      correct: attempt.correct_count,
+      total: attempt.total,
+      percent: attempt.percent,
+      passed: attempt.passed,
+    });
+
   } catch (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('[logFinishAttempt]', error);
+    return Response.json(
+      { error: error?.message || 'Erro ao finalizar tentativa' },
+      { status: error?.status || 500 }
+    );
   }
 }
