@@ -1,6 +1,9 @@
 import React from 'react';
 import { Download, Play, ClipboardCheck, FileText } from 'lucide-react';
 
+// Título sempre curto: "ENEM 2026". O caderno/dia fica no subtítulo (description).
+const shortTitle = (exam) => (exam.year ? `ENEM ${exam.year}` : exam.title);
+
 export default function ExamRow({ exam, subject, onStart }) {
   return (
     <div className="lito-card lito-card-hover p-4 md:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -10,7 +13,7 @@ export default function ExamRow({ exam, subject, onStart }) {
           <span className="text-sm font-extrabold leading-none">{exam.year}</span>
         </div>
         <div className="min-w-0">
-          <h3 className="font-heading font-bold truncate">{exam.title}</h3>
+          <h3 className="font-heading font-bold truncate">{shortTitle(exam)}</h3>
           <div className="flex items-center gap-2 mt-1 flex-wrap">
             {subject && <span className="lito-chip bg-primary/10 text-primary">{subject.name}</span>}
             {exam.description && <span className="text-xs text-muted-foreground truncate">{exam.description}</span>}
