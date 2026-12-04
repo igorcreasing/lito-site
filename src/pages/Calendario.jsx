@@ -20,12 +20,6 @@ export default function Calendario() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ title: '', subject_name: '', date: '', time: '19:00', duration_min: 60, description: '' });
   const [loading, setLoading] = useState(true);
-  const [gcalConnected, setGcalConnected] = useState(false);
-  const [gcalChecking, setGcalChecking] = useState(true);
-  const [gcalSyncing, setGcalSyncing] = useState(null);
-  const [fullSyncing, setFullSyncing] = useState(false);
-  const [autoSynced, setAutoSynced] = useState(false);
-  const [syncMsg, setSyncMsg] = useState('');
   const [formMode, setFormMode] = useState('create');
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -46,49 +40,8 @@ export default function Calendario() {
   };
   useEffect(() => { load(); }, []);
 
-  const GCAL_ID = '6a9b1e37902e877e1bc39740';
-  const checkGCal = async () => {
-    try { const r = await base44.functions.invoke('checkCalendarConnection', {}); const d = r?.data ?? r; setGcalConnected(!!d?.connected); }
-    catch (e) { setGcalConnected(false); }
-    finally { setGcalChecking(false); }
-  };
-  useEffect(() => { checkGCal(); }, []);
-  const runFullSync = async (silent = false) => {
-    setFullSyncing(true);
-    try {
-      const r = await base44.functions.invoke('syncCalendar', {});
-      const d = r?.data ?? r;
-      await load();
-      if (!silent) { setSyncMsg(`Sincronizado: ${d?.imported || 0} importados · ${d?.pushed || 0} enviados · ${d?.removed || 0} removidos`); setTimeout(() => setSyncMsg(''), 4000); }
-    } catch (e) {
-      if (!silent) { setSyncMsg('Erro na sincronização — tente reconectar o Google Agenda'); setTimeout(() => setSyncMsg(''), 5000); }
-    } finally {
-      setFullSyncing(false); setAutoSynced(true);
-    }
-  };
-  useEffect(() => { if (gcalConnected && !autoSynced) runFullSync(true); }, [gcalConnected]);
-  const handleConnectGCal = async () => {
-    try {
-      const url = await base44.connectors.connectAppUser(GCAL_ID);
-      const popup = window.open(url, '_blank');
-      const timer = setInterval(() => { if (!popup || popup.closed) { clearInterval(timer); setTimeout(checkGCal, 800); } }, 500);
-    } catch (e) { console.error(e); }
-  };
-  const handleDisconnectGCal = async () => {
-    try { await base44.connectors.disconnectAppUser(GCAL_ID); setGcalConnected(false); } catch (e) { console.error(e); }
-  };
-  const handleReconnectGCal = async () => {
-    try { await base44.connectors.disconnectAppUser(GCAL_ID); } catch (e) {}
-    setGcalConnected(false);
-    handleConnectGCal();
-  };
-  const syncOne = async (s) => {
-    setGcalSyncing(s.id);
-    setSyncMsg('');
-    try { await base44.functions.invoke('syncSessionToCalendar', { session_id: s.id, title: s.title, date: s.date, time: s.time, duration_min: s.duration_min, description: s.description }); load(); }
-    catch (e) { setSyncMsg('Não foi possível sincronizar. Reconecte o Google Agenda se persistir.'); setTimeout(() => setSyncMsg(''), 5000); }
-    finally { setGcalSyncing(null); }
-  };
+  // Sincronização com Google Agenda removida: o calendário do Lito funciona só com as sessões do site.
+  const gcalConnected = false; const syncMsg = ''; const setSyncMsg = () => {};
 
   const subjectById = Object.fromEntries(subjects.map(s => [s.id, s]));
   const qById = Object.fromEntries(questions.map(q => [q.id, q]));
@@ -139,14 +92,8 @@ export default function Calendario() {
       if (formMode === 'edit' && editingId) {
         const prev = sessions.find(x => x.id === editingId);
         await base44.entities.StudySession.update(editingId, payload);
-        if (gcalConnected && prev?.google_event_id) {
-          try { await base44.functions.invoke('updateCalendarEvent', { event_id: prev.google_event_id, ...payload }); } catch (e) { console.error(e); }
-        }
       } else {
         const created = await base44.entities.StudySession.create(payload);
-        if (gcalConnected) {
-          try { await base44.functions.invoke('syncSessionToCalendar', { session_id: created.id, ...payload }); } catch (e) { setSyncMsg('Não foi possível sincronizar com o Google Agenda.'); setTimeout(() => setSyncMsg(''), 5000); }
-        }
       }
       setForm({ title: '', subject_name: '', date: '', time: '19:00', duration_min: 60, description: '' });
       setShowForm(false); load();
@@ -154,9 +101,6 @@ export default function Calendario() {
     finally { setSaving(false); }
   };
   const deleteSession = async (s) => {
-    if (s.google_event_id && gcalConnected) {
-      try { await base44.functions.invoke('deleteCalendarEvent', { event_id: s.google_event_id }); } catch (e) { console.error(e); }
-    }
     await base44.entities.StudySession.delete(s.id); load();
   };
 
@@ -178,26 +122,6 @@ export default function Calendario() {
           <span className="flex items-center gap-1 bg-orange-500/10 text-orange-500 px-3 py-1.5 rounded-xl font-bold text-sm"><Flame className="w-4 h-4" /> {streak} dias</span>
           <button onClick={openCreate} className="px-3 py-1.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm flex items-center gap-1.5"><Plus className="w-4 h-4" /> Agendar</button>
         </div>
-      </div>
-
-      <div className="bg-card border-2 border-border rounded-2xl p-4 mb-4 flex items-center gap-3 flex-wrap">
-        <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center"><CalendarPlus className="w-5 h-5" /></div>
-        <div className="flex-1 min-w-[160px]">
-          <p className="font-bold text-sm">Sincronização com Google Agenda</p>
-          <p className="text-xs text-muted-foreground">{gcalChecking ? 'Verificando...' : gcalConnected ? 'Conectado — sincronização bidirecional ativa' : 'Não conectado'}</p>
-          {syncMsg && <p className="text-[11px] text-primary font-bold mt-0.5">{syncMsg}</p>}
-        </div>
-        {gcalChecking ? <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /> : gcalConnected ? (
-          <div className="flex items-center gap-2">
-            <button onClick={() => runFullSync(false)} disabled={fullSyncing} className="px-3 py-2 rounded-xl border-2 border-border font-bold text-sm hover:bg-muted flex items-center gap-1.5 disabled:opacity-50">
-              {fullSyncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />} Sincronizar
-            </button>
-            <button onClick={handleReconnectGCal} className="px-3 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-sm">Reconectar</button>
-            <button onClick={handleDisconnectGCal} className="px-3 py-2 rounded-xl border-2 border-border font-bold text-sm hover:bg-muted">Desconectar</button>
-          </div>
-        ) : (
-          <button onClick={handleConnectGCal} className="px-3 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-sm">Conectar</button>
-        )}
       </div>
 
       <div className="bg-card border-2 border-border rounded-2xl p-4 mb-4">
@@ -290,17 +214,7 @@ export default function Calendario() {
                   <p className="text-xs text-muted-foreground">{s.subject_name || 'Geral'} · {s.time || '--:--'} · {s.duration_min}min</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {gcalConnected ? (
-                    s.synced_google ? (
-                      <span className="text-xs font-bold text-emerald-600 flex items-center gap-1"><Check className="w-3.5 h-3.5" /> No Google Agenda</span>
-                    ) : (
-                      <button onClick={() => syncOne(s)} disabled={gcalSyncing === s.id} className="px-3 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-xs flex items-center gap-1 disabled:opacity-50">
-                        {gcalSyncing === s.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CalendarPlus className="w-3.5 h-3.5" />} Sincronizar
-                      </button>
-                    )
-                  ) : (
-                    <CalendarScheduleButton title={`Estudar ${s.title}`} description={s.description || s.subject_name || 'Sessão de estudo no Lito'} durationMin={s.duration_min || 60} date={s.date} time={s.time} className="!py-2 !px-3 text-xs" />
-                  )}
+                  <CalendarScheduleButton title={`Estudar ${s.title}`} description={s.description || s.subject_name || 'Sessão de estudo no Lito'} durationMin={s.duration_min || 60} date={s.date} time={s.time} className="!py-2 !px-3 text-xs" />
                   <button onClick={() => openEdit(s)} className="w-8 h-8 rounded-xl border-2 border-border flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-primary" title="Editar"><Pencil className="w-3.5 h-3.5" /></button>
                   <button onClick={() => deleteSession(s)} className="w-8 h-8 rounded-xl border-2 border-border flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-red-500" title="Excluir"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
@@ -333,7 +247,6 @@ export default function Calendario() {
               <button onClick={saveSession} disabled={(!form.title || !form.date) || saving} className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-bold disabled:opacity-50 flex items-center justify-center gap-2">
                 {saving && <Loader2 className="w-4 h-4 animate-spin" />} {formMode === 'edit' ? 'Salvar alterações' : 'Confirmar agendamento'}
               </button>
-              <p className="text-[11px] text-muted-foreground text-center">Sessões conectadas ao Google Agenda são sincronizadas automaticamente.</p>
             </div>
           </div>
         </div>

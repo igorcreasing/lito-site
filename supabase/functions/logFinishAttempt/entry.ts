@@ -92,20 +92,25 @@ export default async function(req) {
       const records = missingItems.map((item) => {
         const q = questionMap.get(item.qid);
 
-        let correctIndex = q?.correct ?? null;
+        const letras = ['A', 'B', 'C', 'D', 'E'];
+        const opcoesBrutas = q?.options || q?.alternativas || {};
+        const opcoes = Array.isArray(opcoesBrutas)
+          ? opcoesBrutas
+          : letras.map((l) => opcoesBrutas[l]).filter((v) => v !== undefined);
 
-        if (!Number.isInteger(correctIndex) && Array.isArray(q?.options)) {
-          correctIndex = q.options.findIndex(
-            (option) => option === q?.correct
-          );
+        let idxCorreto = Number.isInteger(q?.correct_index) ? q.correct_index : null;
+        if (idxCorreto === null && Number.isInteger(q?.correct)) idxCorreto = q.correct;
+        if (idxCorreto === null) {
+          const idx = letras.indexOf(String(q?.correta || q?.correct || '').toUpperCase());
+          idxCorreto = idx >= 0 ? idx : null;
         }
 
         const snapshot = q ? {
           id: q.qid,
-          statement: q.statement || '',
-          options: q.options || [],
-          correct_index: correctIndex,
-          explanation: q.resolution || q.explanation || '',
+          statement: q.statement || q.enunciado || q.pergunta || q.text || '',
+          options: opcoes,
+          correct_index: idxCorreto,
+          explanation: q.resolution || q.resolucao || q.explanation || '',
           topic_id: q.topic_id || topicId,
           subject_id: q.subject_id || attempt.subject_id || null,
         } : null;
